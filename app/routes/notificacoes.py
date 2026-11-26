@@ -2,6 +2,7 @@ from datetime import datetime
 from math import ceil
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import RedirectResponse
+from app.urls import app_url
 from sqlalchemy.orm import Session
 from pydantic import BaseModel, ConfigDict, StrictBool
 from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -102,4 +103,4 @@ def abrir(id: int, db: Session = Depends(get_db), usuario: Usuario = Depends(get
         if not item or not pode_ver(db, usuario, n.entidade, item):
             raise HTTPException(403, 'Item removido ou acesso negado')
         destino = f'/{"ocorrencias" if n.entidade == "ocorrencia" else "registros"}?notificacao={item.id}'
-    return RedirectResponse(destino, status_code=303)
+    return RedirectResponse(app_url(destino), status_code=303)

@@ -225,7 +225,7 @@ function renderizarOcorrencias(lista) {
                 <td>${escaparHtml(o.registrado_por)}</td>
                 <td class="text-center">${notificado}</td>
                 <td class="ocorrencias-botoes">
-                    <a class="btn btn-sm btn-outline-secondary me-1" href="/aluno/${o.aluno_id}" title="Historico do aluno">
+                    <a class="btn btn-sm btn-outline-secondary me-1" href="${window.appUrl(`/aluno/${o.aluno_id}`)}" title="Historico do aluno">
                         <i class="bi bi-person-lines-fill"></i>
                     </a>
                     <button class="btn btn-sm btn-outline-success me-1" onclick="gerarPDF(${o.id})" title="Imprimir termo">
@@ -461,7 +461,7 @@ function gerarPDF(id) {
     const matricula = aluno ? aluno.matricula : '-';
     const contatoResponsavel = aluno ? aluno.contato_responsavel : '-';
     const numDoc = String(o.id).padStart(4, '0');
-    const logoUrl = `${window.location.origin}/static/img/logo-escola.png`;
+    const logoUrl = window.appUrl('/static/img/logo-escola.png');
 
     const conteudo = `
         <html>

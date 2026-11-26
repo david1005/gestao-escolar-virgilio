@@ -348,7 +348,7 @@ function abrirRelatorio() {
     const turmaId = document.getElementById('relatorioTurma').value;
     const params = new URLSearchParams({ tipo });
     if (turmaId) params.set('turma_id', turmaId);
-    window.open(`/api/sistema/relatorios/oficial?${params.toString()}`, '_blank');
+    window.open(window.appUrl(`/api/sistema/relatorios/oficial?${params.toString()}`), '_blank');
 }
 
 function renderCursosTurmas() {
@@ -546,7 +546,7 @@ function renderBackups(lista) {
     tbody.innerHTML = lista.map(b => {
         const tipo = b.nome.startsWith('anexos_') ? 'Anexos' : (b.nome.endsWith('.sql') ? 'Banco SQL' : 'Banco JSON');
         const nomeSeguro = textoSeguro(b.nome);
-        const url = `/api/sistema/backups/${encodeURIComponent(b.nome)}`;
+        const url = window.appUrl(`/api/sistema/backups/${encodeURIComponent(b.nome)}`);
         const botaoRestaurar = b.nome.startsWith('anexos_')
             ? ''
             : `<button class="btn btn-sm btn-outline-danger" data-backup-nome="${nomeSeguro}" onclick="restaurarBackup(this.dataset.backupNome)">
@@ -673,7 +673,7 @@ function renderAnexos(lista) {
     }
     tbody.innerHTML = lista.map(a => {
         const anexoId = Number(a.id);
-        const url = `/api/sistema/anexos/${anexoId}/download`;
+        const url = window.appUrl(`/api/sistema/anexos/${anexoId}/download`);
         return `
         <tr>
             <td><a href="${url}" target="_blank" rel="noopener">${textoSeguro(a.nome_original)}</a></td>

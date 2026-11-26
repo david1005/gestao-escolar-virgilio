@@ -161,7 +161,7 @@ async function carregarAnexosAluno() {
     }
     tbody.innerHTML = anexos.map(anexo => {
         const anexoId = Number(anexo.id);
-        const url = `/api/sistema/anexos/${anexoId}/download`;
+        const url = window.appUrl(`/api/sistema/anexos/${anexoId}/download`);
         return `
         <tr>
             <td><a href="${url}" target="_blank" rel="noopener"><i class="bi bi-file-earmark me-1"></i>${window.escapeHtml(anexo.nome_original)}</a></td>
@@ -193,7 +193,7 @@ async function excluirAnexoAluno(id) {
 function gerarRelatorio() {
     if (!dadosAluno) return;
     const { aluno, resumo, ocorrencias, registros, matriculas = [] } = dadosAluno;
-    const logoUrl = `${window.location.origin}/static/img/logo-escola.png`;
+    const logoUrl = window.appUrl('/static/img/logo-escola.png');
 
     const linhasRegistros = registros.map(r =>
         `<tr><td>${window.escapeHtml(r.data)}</td><td>${window.escapeHtml(r.tipo)}</td><td>${r.aula}ª aula</td><td>${window.escapeHtml(r.motivo)}</td></tr>`

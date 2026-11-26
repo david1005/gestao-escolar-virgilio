@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 import os
 import secrets
 from app.database import get_db
+from app.config import COOKIE_PATH, COOKIE_SECURE, ACCESS_COOKIE_NAME, CSRF_COOKIE_NAME
 from app.models.auditoria import Auditoria
 from app.models.usuario import Usuario
 from app.auth import verificar_senha, hash_senha, criar_token, get_usuario_atual, get_curso_ids_usuario, validar_senha_forte
@@ -74,9 +75,8 @@ def registrar_auditoria(db: Session, usuario: Usuario, acao: str, entidade: str,
     ))
 
 def cookie_seguro(request: Request) -> bool:
-    if os.getenv("APP_ENV", "").lower() == "production":
-        return True
-    return request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
+    # Uvicorn processes forwarded headers only from explicitly trusted proxies.
+    return COOKIE_SECURE == 'true' or request.url.scheme == 'https'
 
 def auditar_login(db, request, acao, usuario=None):
     db.add(Auditoria(usuario_id=usuario.id if usuario else None,
@@ -108,14 +108,14 @@ def login(form: LoginForm, request: Request, response: Response, db: Session = D
     token = criar_token({"sub": usuario.email})
     csrf_token = secrets.token_urlsafe(32)
     seguro = cookie_seguro(request)
-    response.set_cookie(key="access_token", value=token, httponly=True, max_age=28800, secure=seguro, samesite="lax")
-    response.set_cookie(key="csrf_token", value=csrf_token, httponly=False, max_age=28800, secure=seguro, samesite="lax")
+    response.set_cookie(key=ACCESS_COOKIE_NAME, value=token, path=COOKIE_PATH, httponly=True, max_age=28800, secure=seguro, samesite="lax")
+    response.set_cookie(key=CSRF_COOKIE_NAME, value=csrf_token, path=COOKIE_PATH, httponly=False, max_age=28800, secure=seguro, samesite="lax")
     return {"mensagem": "Login realizado com sucesso", "perfil": usuario.perfil, "nome": usuario.nome}
 
 @router.post("/auth/logout")
-def logout(response: Response):
-    response.delete_cookie("access_token")
-    response.delete_cookie("csrf_token")
+def logout(request: Request, response: Response):
+    response.delete_cookie(ACCESS_COOKIE_NAME, path=COOKIE_PATH, secure=cookie_seguro(request), httponly=True, samesite='lax')
+    response.delete_cookie(CSRF_COOKIE_NAME, path=COOKIE_PATH, secure=cookie_seguro(request), samesite='lax')
     return {"mensagem": "Logout realizado"}
 
 @router.get("/auth/me")

@@ -12,6 +12,7 @@ uploads/
 static/uploads/
 
 .pytest_cache/
+test-artifacts/
 .mypy_cache/
 .ruff_cache/
 

@@ -3,43 +3,44 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'partials/app_config.html' %}
     <title>Configuracões | Gestão Escolar</title>
-    <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/vendor/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/static/css/style.css" rel="stylesheet">
-    <script src="/static/js/theme.js?v=1"></script>
-    <script src="/static/js/security.js?v=2"></script>
-    <link href="/static/css/notificacoes.css?v=1" rel="stylesheet">
-    <script src="/static/js/notificacoes.js?v=2" defer></script>
-    <script src="/static/js/preferencias_notificacoes.js?v=1" defer></script>
+    <link href="{{ app_url('/static/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ app_url('/static/vendor/bootstrap-icons/font/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ app_url('/static/css/style.css') }}" rel="stylesheet">
+    <script src="{{ app_url('/static/js/theme.js?v=2') }}"></script>
+    <script src="{{ app_url('/static/js/security.js?v=3') }}"></script>
+    <link href="{{ app_url('/static/css/notificacoes.css?v=1') }}" rel="stylesheet">
+    <script src="{{ app_url('/static/js/notificacoes.js?v=3') }}" defer></script>
+    <script src="{{ app_url('/static/js/preferencias_notificacoes.js?v=2') }}" defer></script>
 </head>
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="/"><i class="bi bi-mortarboard-fill me-2"></i>Gestão Escolar</a>
+            <a class="navbar-brand fw-bold" href="{{ app_url('/') }}"><i class="bi bi-mortarboard-fill me-2"></i>Gestão Escolar</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/') }}"><i class="bi bi-house me-1"></i>Inicio</a></li>
                     {% if permissoes.alunos %}
-                    <li class="nav-item"><a class="nav-link" href="/alunos"><i class="bi bi-people me-1"></i>Alunos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/alunos') }}"><i class="bi bi-people me-1"></i>Alunos</a></li>
                     {% endif %}
                     {% if permissoes.registros %}
-                    <li class="nav-item"><a class="nav-link" href="/registros"><i class="bi bi-clock-history me-1"></i>Registros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/registros') }}"><i class="bi bi-clock-history me-1"></i>Registros</a></li>
                     {% endif %}
                     {% if permissoes.ocorrencias %}
-                    <li class="nav-item"><a class="nav-link" href="/ocorrencias"><i class="bi bi-exclamation-triangle me-1"></i>Ocorrências</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/ocorrencias') }}"><i class="bi bi-exclamation-triangle me-1"></i>Ocorrências</a></li>
                     {% endif %}
                     {% if permissoes.dashboard %}
-                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-bar-chart me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/dashboard') }}"><i class="bi bi-bar-chart me-1"></i>Dashboard</a></li>
                     {% endif %}
                     {% if permissoes.usuarios %}
-                    <li class="nav-item"><a class="nav-link" href="/usuarios"><i class="bi bi-person-gear me-1"></i>Usuários</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/usuarios') }}"><i class="bi bi-person-gear me-1"></i>Usuários</a></li>
                     {% endif %}
                     {% if permissoes.configuracoes %}
-                    <li class="nav-item"><a class="nav-link active" href="/configuracoes"><i class="bi bi-sliders me-1"></i>Configurações</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="{{ app_url('/configuracoes') }}"><i class="bi bi-sliders me-1"></i>Configurações</a></li>
                     {% endif %}
-                    <li class="nav-item"><a class="nav-link" href="/manual"><i class="bi bi-question-circle me-1"></i>Manual</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/manual') }}"><i class="bi bi-question-circle me-1"></i>Manual</a></li>
                 </ul>
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item dropdown">
@@ -470,13 +471,13 @@
     </div>
     {% endif %}
 
-    <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ app_url('/static/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script>window.perfilAtual = "{{ perfil }}";</script>
-    <script src="/static/js/configuracoes.js?v=15"></script>
+    <script src="{{ app_url('/static/js/configuracoes.js?v=16') }}"></script>
     <script>
         async function logout() {
             await fetch('/api/auth/logout', { method: 'POST' });
-            window.location.href = '/login';
+            window.location.href = window.appUrl('/login');
         }
     </script>
 </body>

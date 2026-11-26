@@ -1,10 +1,32 @@
 import os
 import re
 import secrets
+from dotenv import load_dotenv
+
+load_dotenv()
+
+
+def normalizar_root_path(valor: str) -> str:
+    valor = valor.strip()
+    if valor in {'', '/'}:
+        return ''
+    if valor.endswith('/'):
+        valor = valor[:-1]
+    if not re.fullmatch(r'(?:/[A-Za-z0-9_-]+)+', valor):
+        raise ValueError('ROOT_PATH deve ser vazio ou um caminho como /gescola, sem query ou segmentos relativos.')
+    return valor
 
 
 AMBIENTE = os.getenv("APP_ENV", "development").strip().lower()
 EM_PRODUCAO = AMBIENTE == "production"
+ROOT_PATH = normalizar_root_path(os.getenv('ROOT_PATH', ''))
+COOKIE_PATH = f'{ROOT_PATH}/'
+# Distinct names avoid ambiguity with legacy cookies or sibling portal apps.
+ACCESS_COOKIE_NAME = 'gestao_access_token' if ROOT_PATH else 'access_token'
+CSRF_COOKIE_NAME = 'gestao_csrf_token' if ROOT_PATH else 'csrf_token'
+COOKIE_SECURE = os.getenv('COOKIE_SECURE', 'true' if EM_PRODUCAO else 'auto').strip().lower()
+if COOKIE_SECURE not in {'true', 'auto'}:
+    raise ValueError('COOKIE_SECURE deve ser true ou auto.')
 
 SEGREDOS_INVALIDOS = {
     "chave_forte_e_aleatoria",

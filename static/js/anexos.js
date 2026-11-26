@@ -62,7 +62,7 @@ async function carregarAnexosContexto() {
 
     tbody.innerHTML = anexos.map(anexo => {
         const anexoId = Number(anexo.id);
-        const url = `/api/sistema/anexos/${anexoId}/download`;
+        const url = window.appUrl(`/api/sistema/anexos/${anexoId}/download`);
         return `
         <tr>
             <td><a href="${url}" target="_blank" rel="noopener"><i class="bi bi-file-earmark me-1"></i>${window.escapeHtml(anexo.nome_original)}</a></td>

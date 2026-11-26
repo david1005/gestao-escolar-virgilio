@@ -15,7 +15,9 @@ from app.routes import notificacoes as notificacoes_routes
 from app.models import notificacao
 from app.services.migracao_notificacoes import migrar_criadores
 from app.auth import get_usuario_atual, tem_permissao, hash_senha
-from app.config import EM_PRODUCAO, obter_admin_inicial
+from app.config import EM_PRODUCAO, ROOT_PATH, CSRF_COOKIE_NAME, obter_admin_inicial
+from app.urls import app_url, caminho_interno
+import secrets
 from app.security import aplicar_cabecalhos_seguranca, configuracao_documentacao
 from app.models.usuario import Usuario
 from app.database import SessionLocal
@@ -194,14 +196,16 @@ garantir_admin_inicial()
 
 app = FastAPI(
     title="Sistema de Gestão Escolar",
+    root_path=ROOT_PATH,
     **configuracao_documentacao(EM_PRODUCAO),
 )
 
 
 @app.middleware("http")
 async def adicionar_cabecalhos_seguranca(request: Request, call_next):
+    caminho = caminho_interno(request)
     response = await call_next(request)
-    aplicar_cabecalhos_seguranca(response, EM_PRODUCAO, request.url.path)
+    aplicar_cabecalhos_seguranca(response, EM_PRODUCAO, caminho)
     return response
 
 
@@ -209,17 +213,19 @@ async def adicionar_cabecalhos_seguranca(request: Request, call_next):
 async def proteger_csrf(request: Request, call_next):
     metodos_protegidos = {"POST", "PUT", "PATCH", "DELETE"}
     rotas_livres = {"/api/auth/login"}
-    if request.method in metodos_protegidos and request.url.path.startswith("/api") and request.url.path not in rotas_livres:
-        csrf_cookie = request.cookies.get("csrf_token")
+    caminho = caminho_interno(request)
+    if request.method in metodos_protegidos and (caminho == '/api' or caminho.startswith('/api/')) and caminho not in rotas_livres:
+        csrf_cookie = request.cookies.get(CSRF_COOKIE_NAME)
         csrf_header = request.headers.get("x-csrf-token")
-        if not csrf_cookie or csrf_cookie != csrf_header:
+        if not csrf_cookie or not csrf_header or not secrets.compare_digest(csrf_cookie.encode(), csrf_header.encode()):
             response = JSONResponse({"detail": "Token de seguranca invalido"}, status_code=403)
-            aplicar_cabecalhos_seguranca(response, EM_PRODUCAO, request.url.path)
+            aplicar_cabecalhos_seguranca(response, EM_PRODUCAO, caminho)
             return response
     return await call_next(request)
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+templates.env.globals.update(app_url=app_url, root_path=ROOT_PATH, csrf_cookie_name=CSRF_COOKIE_NAME)
 
 app.include_router(aluno_routes.router, prefix="/api", tags=["Alunos"])
 app.include_router(registro_routes.router, prefix="/api", tags=["Registros"])
@@ -275,21 +281,21 @@ async def pagina_login(request: Request):
 async def root(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     return templates.TemplateResponse(request, "index.html", contexto_usuario(usuario))
 
 @app.get("/manual")
 async def pagina_manual(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     return templates.TemplateResponse(request, "manual.html", contexto_usuario(usuario))
 
 @app.get('/notificacoes/preferencias')
 async def pagina_preferencias_notificacao(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url='/login')
+        return RedirectResponse(url=app_url('/login'))
     return templates.TemplateResponse(request, 'preferencias_notificacoes.html', contexto_usuario(usuario))
 
 
@@ -297,68 +303,68 @@ async def pagina_preferencias_notificacao(request: Request):
 async def pagina_notificacoes(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url='/login')
+        return RedirectResponse(url=app_url('/login'))
     return templates.TemplateResponse(request, 'notificacoes.html', contexto_usuario(usuario))
 
 @app.get("/alunos")
 async def pagina_alunos(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "alunos"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "alunos.html", contexto_usuario(usuario))
 
 @app.get("/registros")
 async def pagina_registros(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "registros"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "registros.html", contexto_usuario(usuario))
 
 @app.get("/ocorrencias")
 async def pagina_ocorrencias(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "ocorrencias"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "ocorrencias.html", contexto_usuario(usuario))
 
 @app.get("/dashboard")
 async def pagina_dashboard(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "dashboard"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "dashboard.html", contexto_usuario(usuario))
 
 @app.get("/aluno/{aluno_id}")
 async def pagina_aluno(request: Request, aluno_id: int):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "alunos"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "aluno.html", contexto_usuario(usuario, {"aluno_id": aluno_id}))
 
 @app.get("/usuarios")
 async def pagina_usuarios(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "usuarios"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "usuarios.html", contexto_usuario(usuario))
 
 @app.get("/configuracoes")
 async def pagina_configuracoes(request: Request):
     usuario = get_usuario_logado(request)
     if not usuario:
-        return RedirectResponse(url="/login")
+        return RedirectResponse(url=app_url("/login"))
     if not pode_acessar(usuario, "configuracoes"):
-        return RedirectResponse(url="/")
+        return RedirectResponse(url=app_url("/"))
     return templates.TemplateResponse(request, "configuracoes.html", contexto_usuario(usuario))

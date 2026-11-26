@@ -151,7 +151,7 @@ function renderizarGraficos(data) {
 }
 
 function linkAluno(aluno) {
-    return `<a href="/aluno/${aluno.id}" class="text-decoration-none fw-semibold">${window.escapeHtml(aluno.nome)}</a>`;
+    return `<a href="${window.appUrl(`/aluno/${aluno.id}`)}" class="text-decoration-none fw-semibold">${window.escapeHtml(aluno.nome)}</a>`;
 }
 
 function renderRanking(tbodyId, lista, tipo) {

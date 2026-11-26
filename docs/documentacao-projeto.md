@@ -1,5 +1,8 @@
 # Documentacao do Projeto - Sistema de Gestao Escolar
 
+Para integracao com o Portal GVT, consulte [ROOT_PATH, Nginx e implantacao](portal-gvt.md).
+Esse guia complementa a execucao na raiz com publicacao sob `/gescola`.
+
 Versao: 0.2  
 Data: 06/06/2026  
 Projeto: Gestao Escolar Virgilio  

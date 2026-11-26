@@ -132,7 +132,7 @@ function renderizarAlunos(alunos) {
                 <td>${window.escapeHtml(a.responsavel)}</td>
                 <td>${window.escapeHtml(a.contato_responsavel)}</td>
             <td>
-    <a href="/aluno/${a.id}" class="btn btn-sm btn-outline-primary me-1" title="Ver aluno">
+    <a href="${window.appUrl(`/aluno/${a.id}`)}" class="btn btn-sm btn-outline-primary me-1" title="Ver aluno">
         <i class="bi bi-person"></i>
     </a>
     ${perfilUsuario === 'admin' || perfilUsuario === 'ppdt' ? `

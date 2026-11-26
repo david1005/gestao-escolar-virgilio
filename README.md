@@ -1,5 +1,8 @@
 # Sistema de Gestão Escolar
 
+Publicacao no Portal GVT com `ROOT_PATH=/gescola`: consulte
+[o guia de proxy, seguranca, testes e implantacao](docs/portal-gvt.md).
+
 ## 1. O que é o sistema
 
 O Sistema de Gestão Escolar é uma aplicação web desenvolvida para auxiliar a organização administrativa e pedagógica da EEEP Governador Virgílio Távora.

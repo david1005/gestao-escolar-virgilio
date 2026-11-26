@@ -522,7 +522,7 @@ function imprimirAutorizacao(id) {
             ? `Retorna ainda hoje - previsto para ${registro.aula_retorno_prevista || '-'}ª aula`
             : 'Não retorna hoje')
         : '';
-    const logoUrl = `${window.location.origin}/static/img/logo-escola.png`;
+    const logoUrl = window.appUrl('/static/img/logo-escola.png');
 
     const janela = window.open('', '_blank', 'width=420,height=640');
     janela.document.write(`

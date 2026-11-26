@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from app.auth import exigir_acesso_aluno, get_usuario_atual, tem_permissao
 from app.database import get_db
+from app.urls import app_url
 from app.models.aluno import Aluno, Curso, Turma
 from app.models.auditoria import Auditoria
 from app.models.ocorrencia import Ocorrencia
@@ -488,7 +489,7 @@ def listar_backups(db: Session = Depends(get_db), usuario: Usuario = Depends(get
             "nome": caminho.name,
             "tamanho": caminho.stat().st_size,
             "criado_em": datetime.fromtimestamp(caminho.stat().st_mtime),
-            "url": f"/api/sistema/backups/{caminho.name}"
+            "url": app_url(f"/api/sistema/backups/{caminho.name}")
         })
     return arquivos
 
@@ -521,7 +522,7 @@ async def gerar_backup(request: Request, db: Session = Depends(get_db), usuario:
     return {
         "nome": nome,
         "tamanho": destino.stat().st_size,
-        "url": f"/api/sistema/backups/{nome}",
+        "url": app_url(f"/api/sistema/backups/{nome}"),
         "tipo": tipo_gerado,
     }
 
@@ -570,7 +571,7 @@ def gerar_backup_anexos(request: Request, db: Session = Depends(get_db), usuario
     return {
         "nome": nome,
         "tamanho": destino.stat().st_size,
-        "url": f"/api/sistema/backups/{nome}",
+        "url": app_url(f"/api/sistema/backups/{nome}"),
         "tipo": "anexos",
         "total_anexos": len(anexos),
         "total_arquivos": sum(1 for item in manifesto if item["incluido_no_zip"]),
@@ -747,7 +748,7 @@ def listar_anexos(entidade: str | None = None, entidade_id: int | None = None, d
             "tamanho": anexo.tamanho,
             "enviado_por_nome": anexo.enviado_por_nome,
             "criado_em": anexo.criado_em,
-            "url": f"/api/sistema/anexos/{anexo.id}/download",
+            "url": app_url(f"/api/sistema/anexos/{anexo.id}/download"),
         }
         for anexo in anexos
     ]
@@ -792,7 +793,7 @@ async def enviar_anexo(
     return {
         "id": anexo.id,
         "nome_original": anexo.nome_original,
-        "url": f"/api/sistema/anexos/{anexo.id}/download",
+        "url": app_url(f"/api/sistema/anexos/{anexo.id}/download"),
     }
 
 
@@ -883,7 +884,7 @@ def relatorio_oficial(
     )
     head = "<th class='num'>#</th>" + "".join(f"<th>{texto_html_seguro(col)}</th>" for col in cabecalho)
     filtros_html = "".join(f"<span>{texto_html_seguro(item)}</span>" for item in filtros_usados)
-    logo_url = "/static/img/logo-escola.png"
+    logo_url = app_url('/static/img/logo-escola.png')
     return f"""
     <!doctype html>
     <html lang="pt-BR">

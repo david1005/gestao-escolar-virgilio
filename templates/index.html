@@ -3,21 +3,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    {% include 'partials/app_config.html' %}
     <title>Sistema de Gestão Escolar</title>
-    <link href="/static/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="/static/vendor/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
-    <link href="/static/css/style.css?v=3" rel="stylesheet">
-    <script src="/static/js/theme.js?v=1"></script>
-    <script src="/static/js/security.js?v=2"></script>
-    <link href="/static/css/notificacoes.css?v=1" rel="stylesheet">
-    <script src="/static/js/notificacoes.js?v=2" defer></script>
+    <link href="{{ app_url('/static/vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ app_url('/static/vendor/bootstrap-icons/font/bootstrap-icons.css') }}" rel="stylesheet">
+    <link href="{{ app_url('/static/css/style.css?v=3') }}" rel="stylesheet">
+    <script src="{{ app_url('/static/js/theme.js?v=2') }}"></script>
+    <script src="{{ app_url('/static/js/security.js?v=3') }}"></script>
+    <link href="{{ app_url('/static/css/notificacoes.css?v=1') }}" rel="stylesheet">
+    <script src="{{ app_url('/static/js/notificacoes.js?v=3') }}" defer></script>
 </head>
 <body class="home-page">
 
     <!-- Navbar -->
     <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold" href="/">
+            <a class="navbar-brand fw-bold" href="{{ app_url('/') }}">
                 <i class="bi bi-mortarboard-fill me-2"></i>Gestão Escolar
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
@@ -25,26 +26,26 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto">
-                    <li class="nav-item"><a class="nav-link" href="/"><i class="bi bi-house me-1"></i>Início</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/') }}"><i class="bi bi-house me-1"></i>Início</a></li>
                     {% if permissoes.alunos %}
-                    <li class="nav-item"><a class="nav-link" href="/alunos"><i class="bi bi-people me-1"></i>Alunos</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/alunos') }}"><i class="bi bi-people me-1"></i>Alunos</a></li>
                     {% endif %}
                     {% if permissoes.registros %}
-                    <li class="nav-item"><a class="nav-link" href="/registros"><i class="bi bi-clock-history me-1"></i>Registros</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/registros') }}"><i class="bi bi-clock-history me-1"></i>Registros</a></li>
                     {% endif %}
                     {% if permissoes.ocorrencias %}
-                    <li class="nav-item"><a class="nav-link" href="/ocorrencias"><i class="bi bi-exclamation-triangle me-1"></i>Ocorrências</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/ocorrencias') }}"><i class="bi bi-exclamation-triangle me-1"></i>Ocorrências</a></li>
                     {% endif %}
                     {% if permissoes.dashboard %}
-                    <li class="nav-item"><a class="nav-link" href="/dashboard"><i class="bi bi-bar-chart me-1"></i>Dashboard</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/dashboard') }}"><i class="bi bi-bar-chart me-1"></i>Dashboard</a></li>
                     {% endif %}
                     {% if permissoes.usuarios %}
-                    <li class="nav-item"><a class="nav-link" href="/usuarios"><i class="bi bi-person-gear me-1"></i>Usuários</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/usuarios') }}"><i class="bi bi-person-gear me-1"></i>Usuários</a></li>
                     {% endif %}
                     {% if permissoes.configuracoes %}
-                    <li class="nav-item"><a class="nav-link" href="/configuracoes"><i class="bi bi-sliders me-1"></i>Configurações</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/configuracoes') }}"><i class="bi bi-sliders me-1"></i>Configurações</a></li>
                     {% endif %}
-                    <li class="nav-item"><a class="nav-link" href="/manual"><i class="bi bi-question-circle me-1"></i>Manual</a></li>
+                    <li class="nav-item"><a class="nav-link" href="{{ app_url('/manual') }}"><i class="bi bi-question-circle me-1"></i>Manual</a></li>
                 </ul>
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item dropdown">
@@ -65,14 +66,14 @@
     <script>
         async function logout() {
             await fetch('/api/auth/logout', { method: 'POST' });
-            window.location.href = '/login';
+            window.location.href = window.appUrl('/login');
         }
     </script>
 
     <!-- Hero -->
     <div class="hero-section text-white text-center py-5">
         <div class="container">
-            <img class="hero-logo" src="/static/img/logo-escola.png" alt="Logo da Escola">
+            <img class="hero-logo" src="{{ app_url('/static/img/logo-escola.png') }}" alt="Logo da Escola">
             <h1 class="display-5 fw-bold">EEEP GOVERNADOR VIRGÍLIO TÁVORA</h1>
             <p class="lead">Sistema de Gestão Escolar</p>
             <span class="badge bg-light text-primary text-uppercase">{{ perfil }}</span>
@@ -89,7 +90,7 @@
                         <i class="bi bi-people-fill text-primary" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Alunos</h5>
                         <p class="card-text text-muted">Cadastre e gerencie os alunos da escola.</p>
-                        <a href="/alunos" class="btn btn-primary mt-2">Acessar</a>
+                        <a href="{{ app_url('/alunos') }}" class="btn btn-primary mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -101,7 +102,7 @@
                         <i class="bi bi-clock-history text-warning" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Atrasos e Saídas</h5>
                         <p class="card-text text-muted">Registre atrasos e saídas antecipadas.</p>
-                       <a href="/registros" class="btn btn-warning mt-2">Acessar</a>
+                       <a href="{{ app_url('/registros') }}" class="btn btn-warning mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -113,7 +114,7 @@
                         <i class="bi bi-exclamation-triangle-fill text-danger" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Ocorrências</h5>
                         <p class="card-text text-muted">Registre e acompanhe ocorrências.</p>
-                        <a href="/ocorrencias" class="btn btn-danger mt-2">Acessar</a>
+                        <a href="{{ app_url('/ocorrencias') }}" class="btn btn-danger mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -125,7 +126,7 @@
                         <i class="bi bi-bar-chart-fill text-info" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Dashboard</h5>
                         <p class="card-text text-muted">Acompanhe indicadores e alunos que precisam de atenção.</p>
-                        <a href="/dashboard" class="btn btn-info mt-2">Acessar</a>
+                        <a href="{{ app_url('/dashboard') }}" class="btn btn-info mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -137,7 +138,7 @@
                         <i class="bi bi-person-gear text-secondary" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Usuários</h5>
                         <p class="card-text text-muted">Gerencie acessos, perfis e permissões do sistema.</p>
-                        <a href="/usuarios" class="btn btn-secondary mt-2">Acessar</a>
+                        <a href="{{ app_url('/usuarios') }}" class="btn btn-secondary mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -149,7 +150,7 @@
                         <i class="bi bi-sliders text-success" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Configurações</h5>
                         <p class="card-text text-muted">Ajuste ano letivo, listas, backup, relatórios e auditoria.</p>
-                        <a href="/configuracoes" class="btn btn-success mt-2">Acessar</a>
+                        <a href="{{ app_url('/configuracoes') }}" class="btn btn-success mt-2">Acessar</a>
                     </div>
                 </div>
             </div>
@@ -160,7 +161,7 @@
                         <i class="bi bi-question-circle-fill text-primary" style="font-size: 2.5rem;"></i>
                         <h5 class="card-title mt-3">Manual do Usuário</h5>
                         <p class="card-text text-muted">Consulte como usar as principais funções do sistema.</p>
-                        <a href="/manual" class="btn btn-outline-primary mt-2">Abrir manual</a>
+                        <a href="{{ app_url('/manual') }}" class="btn btn-outline-primary mt-2">Abrir manual</a>
                     </div>
                 </div>
             </div>
@@ -181,7 +182,7 @@
         </div>
     </footer>
 
-    <script src="/static/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ app_url('/static/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
 </body>
 </html>
 

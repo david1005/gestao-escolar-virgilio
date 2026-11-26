@@ -8,7 +8,7 @@ from fastapi import Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from app.database import get_db
-from app.config import SECRET_KEY
+from app.config import SECRET_KEY, ACCESS_COOKIE_NAME
 from app.models.aluno import Aluno, Turma
 from app.models.usuario import Usuario
 from app.models.sistema import PermissaoPerfil
@@ -50,7 +50,7 @@ def criar_token(data: dict):
     return jwt.encode(dados, SECRET_KEY, algorithm=ALGORITHM)
 
 def get_usuario_atual(request: Request, db: Session = Depends(get_db)):
-    token = request.cookies.get("access_token")
+    token = request.cookies.get(ACCESS_COOKIE_NAME)
     if not token:
         raise HTTPException(status_code=401, detail="Não autenticado")
     try:

@@ -11,12 +11,12 @@
         <div class="dropdown-menu dropdown-menu-end notificacoes-menu">
             <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
                 <strong>Notificações</strong><div class="d-flex gap-1">
-                    <a class="btn btn-sm btn-link" href="/notificacoes/preferencias" title="Preferências de notificações" aria-label="Preferências de notificações"><i class="bi bi-sliders"></i></a>
+                    <a class="btn btn-sm btn-link" href="${window.appUrl('/notificacoes/preferencias')}" title="Preferências de notificações" aria-label="Preferências de notificações"><i class="bi bi-sliders"></i></a>
                     <button type="button" class="btn btn-sm btn-link" data-ler-todas title="Marcar todas como lidas"><i class="bi bi-check2-all"></i></button>
                 </div>
             </div>
             <div id="notificacoesRecentes" aria-live="polite"></div>
-            <a class="d-block text-center p-3" href="/notificacoes">Todas as notificações</a>
+            <a class="d-block text-center p-3" href="${window.appUrl('/notificacoes')}">Todas as notificações</a>
         </div>`;
     nav.insertBefore(item, nav.lastElementChild);
     let page = 1;
@@ -29,7 +29,7 @@
             const icone = n.tipo === 'seguranca' ? 'bi-shield-exclamation text-danger' : n.tipo === 'alteracao' ? 'bi-pencil text-primary' : 'bi-clock-history text-warning';
             return `<div class="notificacao-item ${n.lida_em ? '' : 'nao-lida'}">
                 <i class="bi ${icone}" aria-hidden="true"></i>
-                <a href="/api/notificacoes/${Number(n.id)}/abrir" data-abrir="${Number(n.id)}"><strong>${esc(n.titulo)}</strong><p>${esc(n.mensagem)}</p>
+                <a href="${window.appUrl(`/api/notificacoes/${Number(n.id)}/abrir`)}" data-abrir="${Number(n.id)}"><strong>${esc(n.titulo)}</strong><p>${esc(n.mensagem)}</p>
                 <time>${esc(new Date(n.atualizada_em).toLocaleString('pt-BR'))}${n.ativa ? '' : ' · Encerrada'}</time></a>
                 ${n.lida_em ? '' : `<button type="button" class="btn btn-sm btn-outline-secondary" data-ler="${Number(n.id)}" title="Marcar como lida" aria-label="Marcar como lida"><i class="bi bi-check2"></i></button>`}
             </div>`;
